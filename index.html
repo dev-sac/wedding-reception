@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sachin & Gemini — Wedding Reception</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;500;600&family=Dancing+Script:wght@400;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   ROOT & RESET
+───────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --cream:    #F5EFE0;
+  --ivory:    #FAF7F0;
+  --tan:      #C9A882;
+  --warm:     #D4B896;
+  --rust:     #8B3A3A;
+  --deep:     #5C2020;
+  --mauve:    #9B6B8A;
+  --dusty:    #C49DB0;
+  --gold:     #C8A45A;
+  --gold-lt:  #E2C98A;
+  --brown:    #6B4226;
+  --text:     #3A2218;
+  --text-lt:  #7A5C44;
+  --leaf-tan: #C4A882;
+  --download-bg:     #2A0A10;
+  --download-border: #C8A45A;
+  --download-glow:   rgba(200, 164, 90, 0.35);
+}
+
+body {
+  background: var(--ivory);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─────────────────────────────────────────
+   CUSTOM CURSOR
+───────────────────────────────────────── */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--rust);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+  mix-blend-mode: multiply;
+  display: none;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid var(--rust);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.15s ease, width 0.3s, height 0.3s, opacity 0.3s;
+  opacity: 0.5;
+  display: none;
+}
+.cursor.active { width: 20px; height: 20px; }
+.cursor-ring.active { width: 50px; height: 50px; opacity: 0.3; }
+
+/* ─────────────────────────────────────────
+   LOADER
+───────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--cream);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+#loader.gone { opacity: 0; visibility: hidden; }
+.loader-script {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(42px, 8vw, 72px);
+  color: var(--rust);
+  opacity: 0;
+  animation: loaderName 0.8s 0.3s ease forwards;
+}
+.loader-amp {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(28px,5vw,48px);
+  color: var(--gold);
+  opacity: 0;
+  animation: loaderName 0.8s 0.6s ease forwards;
+}
+.loader-bar {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rust), transparent);
+  margin-top: 24px;
+  animation: loaderBar 1.8s 0.5s ease forwards;
+}
+@keyframes loaderName { to { opacity: 1; } }
+@keyframes loaderBar { to { width: 200px; } }
+
+/* ─────────────────────────────────────────
+   FLOATING LEAVES CANVAS
+───────────────────────────────────────── */
+#leafCanvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.45;
+}
+
+/* ─────────────────────────────────────────
+   SCROLL PROGRESS
+───────────────────────────────────────── */
+#scrollProgress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rust), var(--gold), var(--mauve));
+  z-index: 500;
+  width: 0%;
+  transition: width 0.1s;
+}
+
+/* ─────────────────────────────────────────
+   NAV DOTS
+───────────────────────────────────────── */
+.nav-dots {
+  position: fixed;
+  right: 20px; top: 50%;
+  transform: translateY(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rust);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.nav-dot.active {
+  background: var(--rust);
+  transform: scale(1.3);
+}
+.nav-dot::after {
+  content: attr(data-label);
+  position: absolute;
+  right: 18px; top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--rust);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.nav-dot:hover::after { opacity: 1; }
+
+/* ─────────────────────────────────────────
+   SECTIONS
+───────────────────────────────────────── */
+section {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ─────────────────────────────────────────
+   SECTION 1 — HERO
+───────────────────────────────────────── */
+#hero {
+  background: linear-gradient(160deg, var(--ivory) 0%, var(--cream) 60%, #EBD9C0 100%);
+  flex-direction: column;
+  text-align: center;
+  justify-content: flex-end;
+  /* padding: 60px 24px; */
+  padding-bottom:45px;
+}
+
+/* Decorative right-side leaf panel (CSS, inspired by image) */
+#hero::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0;
+  width: min(42%, 380px);
+  height: 100%;
+  background: linear-gradient(180deg, var(--tan) 0%, #B89070 100%);
+  clip-path: polygon(18% 0%, 100% 0%, 100% 100%, 0% 100%);
+  z-index: 0;
+}
+
+.hero-left-leaf {
+  position: absolute;
+  top: -20px; left: -20px;
+  width: min(220px, 35vw);
+  opacity: 0.18;
+  z-index: 0;
+  animation: gentleSway 8s ease-in-out infinite;
+}
+@keyframes gentleSway {
+  0%,100% { transform: rotate(-3deg) scale(1); }
+  50% { transform: rotate(3deg) scale(1.04); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+  padding: 20px;
+}
+
+.hero-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px,1.8vw,11px);
+  letter-spacing: 5px;
+  color: var(--brown);
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 1s 1.5s ease forwards;
+  margin-bottom: 12px;
+}
+
+.hero-name {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(68px, 14vw, 120px);
+  line-height: 0.95;
+  color: var(--rust);
+  display: block;
+  opacity: 0;
+}
+.hero-name.n1 { animation: nameReveal 1s 1.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+.hero-name.n2 { animation: nameReveal 1s 2.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+.hero-amp {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(40px, 8vw, 72px);
+  color: var(--gold);
+  display: block;
+  opacity: 0;
+  animation: fadeUp 0.8s 2.0s ease forwards;
+}
+
+@keyframes nameReveal {
+  from { opacity: 0; transform: translateY(40px) skewY(3deg); }
+  to   { opacity: 1; transform: translateY(0) skewY(0); }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-tagline {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(11px, 2vw, 12px);
+  letter-spacing: 6px;
+  color: var(--brown);
+  text-transform: uppercase;
+  margin: 20px 0 32px;
+  opacity: 0;
+  animation: fadeUp 1s 2.6s ease forwards;
+}
+
+.hero-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  margin: 16px 0;
+  opacity: 0;
+  animation: fadeUp 1s 2.4s ease forwards;
+}
+.hero-line { width: 60px; height: 1px; background: var(--rust); opacity: 0.4; }
+.hero-ornament { color: var(--gold); font-size: 12px; }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  animation: fadeUp 1s 3.2s ease forwards;
+  z-index: 2;
+}
+.scroll-hint span {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 4px;
+  color: var(--brown);
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.scroll-arrow {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--rust), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%,100% { transform: scaleY(1); opacity: 1; }
+  50% { transform: scaleY(0.6); opacity: 0.4; }
+}
+
+/* ─────────────────────────────────────────
+   REVEAL ANIMATION (scroll-triggered)
+───────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+/* ─────────────────────────────────────────
+   SECTION 2 — DATE & COUNTDOWN
+───────────────────────────────────────── */
+#countdown-section {
+  background: linear-gradient(135deg, #EDE0CC 0%, var(--cream) 50%, #E8D5BE 100%);
+  padding: 80px 24px;
+  flex-direction: column;
+  gap: 0;
+}
+
+.section-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px,1.5vw,10px);
+  letter-spacing: 6px;
+  color: var(--rust);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.date-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 5vw, 60px);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.date-side {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(14px, 2.5vw, 14px);
+  letter-spacing: 5px;
+  color: var(--brown);
+  text-transform: uppercase;
+  text-align: center;
+}
+.date-side span {
+  display: block;
+  font-size: clamp(8px, 1.8vw, 10px);
+  letter-spacing: 3px;
+  color: var(--text-lt);
+  margin-top: 6px;
+}
+
+.date-badge {
+  width: clamp(110px, 20vw, 150px);
+  height: clamp(140px, 24vw, 190px);
+  background: var(--rust);
+  border-radius: 60px 60px 60px 60px / 80px 80px 60px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 20px 60px rgba(139,58,58,0.3);
+  position: relative;
+  overflow: hidden;
+}
+.date-badge::before {
+  content: '';
+  position: absolute;
+  top: -30px; left: -30px;
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+.date-month {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px, 2vw, 13px);
+  letter-spacing: 5px;
+  color: rgba(255,255,255,0.8);
+  text-transform: uppercase;
+}
+.date-day {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(52px, 10vw, 80px);
+  font-weight: 600;
+  color: #fff;
+  line-height: 1;
+}
+.date-year {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(12px, 2vw, 16px);
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.7);
+}
+
+/* Countdown */
+.countdown-wrap {
+  margin-top: 60px;
+  text-align: center;
+  width: 100%;
+  max-width: 700px;
+}
+.countdown-label {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(10px,1.5vw,10px);
+  letter-spacing: 5px;
+  color: var(--rust);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+.countdown-grid {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 40px);
+  align-items: flex-start;
+}
+.cd-block {
+  text-align: center;
+  position: relative;
+}
+.cd-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(48px, 10vw, 88px);
+  font-weight: 300;
+  color: var(--rust);
+  line-height: 1;
+  display: block;
+  position: relative;
+}
+.cd-num::after {
+  content: '';
+  position: absolute;
+  bottom: 4px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rust), transparent);
+}
+.cd-lbl {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(7px,1.2vw,9px);
+  letter-spacing: 4px;
+  color: var(--brown);
+  text-transform: uppercase;
+  margin-top: 8px;
+  display: block;
+}
+.cd-sep {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 7vw, 60px);
+  color: var(--gold);
+  line-height: 1;
+  padding-top: 6px;
+  font-weight: 300;
+}
+
+/* ─────────────────────────────────────────
+   SECTION 3 — STORY / DETAILS
+───────────────────────────────────────── */
+#story {
+  background: var(--ivory);
+  padding: 80px 24px;
+  flex-direction: column;
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px 60px;
+  max-width: 900px;
+  width: 100%;
+  align-items: center;
+}
+@media (max-width: 680px) {
+  .story-grid { grid-template-columns: 1fr; gap: 30px; }
+}
+
+.story-text-block { }
+.story-section-tag {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 5px;
+  color: var(--rust);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 14px;
+}
+.story-heading {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(32px, 6vw, 52px);
+  color: var(--rust);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.story-body {
+  font-family: 'Lora', serif;
+  font-size: clamp(14px, 2.2vw, 16px);
+  color: var(--text-lt);
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.detail-card {
+  background: linear-gradient(135deg, var(--cream), #EBD9C4);
+  border: 1px solid rgba(200,164,90,0.25);
+  border-radius: 4px;
+  padding: clamp(20px, 4vw, 36px);
+  position: relative;
+  overflow: hidden;
+}
+.detail-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle at 100% 0%, rgba(200,164,90,0.15), transparent 70%);
+}
+
+.detail-row-item {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(200,164,90,0.2);
+}
+.detail-row-item:last-child { border-bottom: none; }
+.detail-icon-circle {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--rust), #A0504A);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(139,58,58,0.25);
+}
+.detail-text-wrap { }
+.detail-label {
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 3px;
+}
+.detail-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(15px, 2.5vw, 18px);
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.3;
+}
+.detail-sub {
+  font-size: 12px;
+  color: var(--text-lt);
+  font-style: italic;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ─────────────────────────────────────────
+   SECTION 4 — NAMES HOSTS
+───────────────────────────────────────── */
+#hosts {
+  background: linear-gradient(160deg, #F0E4D0 0%, var(--cream) 100%);
+  padding: 80px 24px;
+  flex-direction: column;
+  text-align: center;
+}
+.hosts-content { max-width: 680px; }
+.hosts-script {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(22px, 5vw, 38px);
+  color: var(--rust);
+  margin: 6px 0 2px;
+}
+.hosts-names {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(12px, 2.5vw, 16px);
+  letter-spacing: 4px;
+  color: var(--brown);
+  text-transform: uppercase;
+  margin: 10px 0 24px;
+}
+.hosts-names span { color: var(--rust); }
+.hosts-message {
+  font-family: 'Lora', serif;
+  font-size: clamp(14px, 2.2vw, 17px);
+  color: var(--text-lt);
+  line-height: 1.9;
+  font-style: italic;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* ─────────────────────────────────────────
+   SECTION 5 — GAME : PHOTO MEMORY MATCH
+───────────────────────────────────────── */
+#game-section {
+  background: linear-gradient(135deg, #EAD9C6 0%, var(--cream) 50%, #E8D4BC 100%);
+  padding: 80px 24px;
+  flex-direction: column;
+  align-items: center;
+}
+.game-intro { text-align: center; max-width: 560px; margin-bottom: 40px; }
+.section-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(36px, 7vw, 60px);
+  color: var(--rust);
+  margin: 8px 0;
+}
+.section-subtitle {
+  font-family: 'Lora', serif;
+  font-size: clamp(13px, 2vw, 16px);
+  color: var(--text-lt);
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.memory-game {
+  max-width: 520px;
+  width: 100%;
+}
+.memory-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+.memory-stat {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--brown);
+  text-transform: uppercase;
+}
+.memory-stat span {
+  color: var(--rust);
+  font-size: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+}
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+@media (max-width: 420px) {
+  .memory-grid { gap: 7px; }
+}
+.mem-card {
+  aspect-ratio: 1;
+  cursor: pointer;
+  perspective: 600px;
+  border-radius: 4px;
+}
+.mem-card-inner {
+  width: 100%; height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  border-radius: 4px;
+}
+.mem-card.flipped .mem-card-inner,
+.mem-card.matched .mem-card-inner {
+  transform: rotateY(180deg);
+}
+.mem-front, .mem-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(24px, 5vw, 36px);
+  border: 1.5px solid rgba(200,164,90,0.3);
+}
+.mem-front {
+  background: linear-gradient(135deg, var(--rust), #A04040);
+  box-shadow: 0 4px 16px rgba(139,58,58,0.2);
+}
+.mem-front-inner {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(18px, 4vw, 26px);
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+}
+.mem-back {
+  background: linear-gradient(135deg, var(--cream), #EBD9C4);
+  transform: rotateY(180deg);
+  box-shadow: 0 4px 16px rgba(200,164,90,0.2);
+}
+.mem-card.matched .mem-front {
+  background: linear-gradient(135deg, var(--mauve), #7A4A6A);
+}
+.mem-card.matched .mem-back {
+  background: linear-gradient(135deg, #f0e8d8, #e8d4bc);
+  border-color: var(--mauve);
+}
+
+.game-message {
+  text-align: center;
+  margin-top: 20px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.game-msg-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(20px, 4vw, 28px);
+  color: var(--rust);
+  transition: all 0.5s ease;
+}
+.game-btn {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid var(--rust);
+  color: var(--rust);
+  padding: 10px 24px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.3s;
+  display: none;
+}
+.game-btn.show { display: inline-block; }
+.game-btn:hover {
+  background: var(--rust);
+  color: white;
+}
+
+/* ─────────────────────────────────────────
+   SECTION 6 — GUEST WALL (New!)
+───────────────────────────────────────── */
+#wishes {
+  background: var(--ivory);
+  padding: 80px 24px;
+  flex-direction: column;
+  align-items: center;
+  display: none;
+}
+.wishes-form-wrap {
+  max-width: 600px;
+  width: 100%;
+}
+.wish-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 480px) { .wish-input-row { grid-template-columns: 1fr; } }
+
+.wish-input {
+  padding: 13px 16px;
+  border: 1px solid rgba(200,164,90,0.35);
+  border-radius: 2px;
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--text);
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+.wish-input:focus {
+  border-color: var(--rust);
+  box-shadow: 0 0 0 3px rgba(139,58,58,0.08);
+}
+.wish-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(200,164,90,0.35);
+  border-radius: 2px;
+  background: var(--cream);
+  font-family: 'Lora', serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text);
+  outline: none;
+  resize: none;
+  height: 100px;
+  transition: border 0.2s;
+  line-height: 1.6;
+}
+.wish-textarea:focus { border-color: var(--rust); }
+.wish-reaction-row {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.reaction-btn {
+  padding: 8px 16px;
+  border: 1px solid rgba(200,164,90,0.35);
+  border-radius: 20px;
+  background: var(--cream);
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.2s;
+}
+.reaction-btn.selected {
+  border-color: var(--rust);
+  background: rgba(139,58,58,0.08);
+  transform: scale(1.1);
+}
+.wish-submit {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--rust), #A04040);
+  color: white;
+  border: none;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(139,58,58,0.25);
+}
+.wish-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(139,58,58,0.35);
+}
+
+.wishes-wall {
+  max-width: 700px;
+  width: 100%;
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wish-card {
+  background: linear-gradient(135deg, var(--cream), #EBD9C4);
+  border: 1px solid rgba(200,164,90,0.2);
+  border-radius: 4px;
+  padding: 18px 22px;
+  position: relative;
+  animation: wishIn 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes wishIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.wish-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.wish-card-name {
+  font-family: 'Dancing Script', cursive;
+  font-size: 22px;
+  color: var(--rust);
+}
+.wish-card-emoji { font-size: 22px; }
+.wish-card-text {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  color: var(--text-lt);
+  font-style: italic;
+  line-height: 1.7;
+}
+.wish-card-time {
+  font-family: 'Cinzel', serif;
+  font-size: 7px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-top: 8px;
+  display: block;
+}
+/* Confetti burst */
+.confetti-piece {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+}
+@keyframes confettiFall {
+  0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
+}
+
+/* ─────────────────────────────────────────
+   SECTION 7 — CTA
+───────────────────────────────────────── */
+#cta {
+  background: linear-gradient(160deg, var(--rust) 0%, var(--deep) 100%);
+  padding: 80px 24px;
+  flex-direction: column;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#cta::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.cta-content {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+.cta-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 6px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.cta-title {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(42px, 9vw, 80px);
+  color: white;
+  line-height: 1.0;
+  margin-bottom: 6px;
+}
+.cta-subtitle {
+  font-family: 'Lora', serif;
+  font-size: clamp(14px, 2.2vw, 17px);
+  color: rgba(255,255,255,0.7);
+  font-style: italic;
+  line-height: 1.7;
+  max-width: 460px;
+  margin: 12px auto 40px;
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  font-size: 9.5px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+}
+.cta-btn-primary {
+  background: white;
+  color: var(--rust);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.cta-btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+.cta-btn-outline {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.cta-btn-outline:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: white;
+  transform: translateY(-3px);
+}
+.cta-btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  color: var(--deep);
+  box-shadow: 0 4px 20px rgba(200,164,90,0.3);
+}
+.cta-btn-gold:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(200,164,90,0.4);
+}
+
+
+/* ─────────────────────────────────────────
+   DOWNLOAD WEDDING CARD BUTTON
+   Deep wine dark bg + gold shimmer border
+   Sits below the gold WhatsApp button.
+   On hover: gold border pulses, icon lifts.
+───────────────────────────────────────── */
+.cta-btn-download {
+  background: var(--download-bg);
+  color: var(--gold-lt);
+  border: 1px solid var(--download-border);
+  box-shadow:
+    0 4px 20px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(200,164,90,0.12);
+  position: relative;
+  overflow: hidden;
+  /* Full-width on the row for visual weight */
+  width: 100%;
+  justify-content: center;
+  padding: 16px 28px;
+}
+
+/* Shimmer sweep on hover */
+.cta-btn-download::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(200,164,90,0.18) 50%,
+    transparent 100%
+  );
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+.cta-btn-download:hover::before {
+  left: 160%;
+}
+
+.cta-btn-download:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-lt);
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.4),
+    0 0 0 1px var(--gold-lt),
+    0 0 20px var(--download-glow);
+  color: #fff;
+}
+
+/* Download icon bounce on hover */
+.cta-btn-download:hover .dl-icon {
+  animation: dlBounce 0.5s ease;
+}
+@keyframes dlBounce {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(4px); }
+  70%  { transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+
+/* Ripple on click */
+.cta-btn-download:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Download progress flash */
+@keyframes dlFlash {
+  0%   { opacity: 0; width: 0; }
+  30%  { opacity: 1; }
+  100% { opacity: 0; width: 100%; }
+}
+.dl-progress {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+  animation: none;
+  pointer-events: none;
+}
+.cta-btn-download.downloading .dl-progress {
+  animation: dlFlash 1.2s ease forwards;
+}
+
+/* ─────────────────────────────────────────
+   END DOWNLOAD BUTTON STYLES
+───────────────────────────────────────── */
+
+/* RSVP form inside CTA */
+.rsvp-form-wrap {
+  max-width: 500px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  padding: 30px 28px;
+  backdrop-filter: blur(10px);
+  display: none;
+}
+.rsvp-form-title {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.8);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.rsvp-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 2px;
+  color: white;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border 0.2s;
+}
+.rsvp-input::placeholder { color: rgba(255,255,255,0.4); }
+.rsvp-input:focus { border-color: rgba(255,255,255,0.5); }
+.rsvp-choice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.rsvp-choice {
+  padding: 14px 8px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 2px;
+  color: white;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.rsvp-choice:hover, .rsvp-choice.selected {
+  background: rgba(255,255,255,0.18);
+  border-color: white;
+}
+.rsvp-submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+  border: none;
+  border-radius: 2px;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: var(--deep);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.rsvp-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(200,164,90,0.4);
+}
+.rsvp-success {
+  text-align: center;
+  display: none;
+  padding: 20px 0;
+}
+.rsvp-success.show { display: block; animation: fadeUp 0.5s ease; }
+.rsvp-success-icon { font-size: 48px; margin-bottom: 12px; }
+.rsvp-success-text {
+  font-family: 'Dancing Script', cursive;
+  font-size: 28px;
+  color: white;
+}
+.rsvp-success-sub {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  color: rgba(255,255,255,0.7);
+  font-style: italic;
+  margin-top: 8px;
+}
+
+/* Footer */
+footer {
+  background: var(--deep);
+  text-align: center;
+  padding: 30px 20px;
+  font-family: 'Cinzel', serif;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+/* ─────────────────────────────────────────
+   DIVIDER ORNAMENT
+───────────────────────────────────────── */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  margin: 20px auto;
+  max-width: 300px;
+}
+.orn-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.orn-sym { color: var(--gold); font-size: 14px; letter-spacing: 6px; }
+
+/* Sparkle pop on calendar click */
+@keyframes sparkPop {
+  0%   { opacity:1; transform: scale(0) rotate(0); }
+  60%  { opacity:1; transform: scale(1.6) rotate(180deg); }
+  100% { opacity:0; transform: scale(0.8) rotate(360deg); }
+}
+.spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  animation: sparkPop 0.9s ease forwards;
+  font-size: 20px;
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-script">Sachin</div>
+  <div class="loader-amp">&amp;</div>
+  <div class="loader-script" style="animation-delay:0.8s">Gemini</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- Scroll Progress -->
+<div id="scrollProgress"></div>
+
+<!-- Nav Dots -->
+<nav class="nav-dots" aria-label="Page sections">
+  <div class="nav-dot active" data-section="hero"      data-label="Welcome"  onclick="scrollTo('hero')"></div>
+  <div class="nav-dot"        data-section="countdown-section" data-label="Date"     onclick="scrollTo('countdown-section')"></div>
+  <div class="nav-dot"        data-section="story"     data-label="Details"  onclick="scrollTo('story')"></div>
+  <div class="nav-dot"        data-section="hosts"     data-label="Hosts"    onclick="scrollTo('hosts')"></div>
+  <div class="nav-dot"        data-section="game-section"  data-label="Game" onclick="scrollTo('game-section')"></div>
+  <div class="nav-dot"        data-section="wishes"    data-label="Wishes"   onclick="scrollTo('wishes')"></div>
+  <div class="nav-dot"        data-section="cta"       data-label="RSVP"     onclick="scrollTo('cta')"></div>
+</nav>
+
+<!-- Floating Leaf Canvas -->
+<canvas id="leafCanvas"></canvas>
+
+<!-- ═══════════════════════════════════════
+     SECTION 1 — HERO
+════════════════════════════════════════ -->
+<section id="hero">
+  <svg class="hero-left-leaf" viewBox="0 0 200 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 290 Q10 200 30 100 Q50 10 100 20 Q150 10 170 100 Q190 200 100 290Z" fill="#C9A882"/>
+    <path d="M100 290 Q100 150 100 20" stroke="#8B6240" stroke-width="2"/>
+    <path d="M100 200 Q60 160 40 130" stroke="#8B6240" stroke-width="1" opacity="0.5"/>
+    <path d="M100 200 Q140 160 160 130" stroke="#8B6240" stroke-width="1" opacity="0.5"/>
+    <path d="M100 150 Q70 120 55 100" stroke="#8B6240" stroke-width="1" opacity="0.4"/>
+    <path d="M100 150 Q130 120 145 100" stroke="#8B6240" stroke-width="1" opacity="0.4"/>
+  </svg>
+
+  <div>
+    
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Together with their families</p>
+
+    <div class="hero-divider">
+      <div class="hero-line"></div>
+      <span class="hero-ornament">✦ ✦ ✦</span>
+      <div class="hero-line"></div>
+    </div>
+
+    <span class="hero-name n1">Sachin</span>
+    <span class="hero-amp">&amp;</span>
+    <span class="hero-name n2">Gemini</span>
+
+    <div class="hero-divider">
+      <div class="hero-line"></div>
+      <span class="hero-ornament">✦</span>
+      <div class="hero-line"></div>
+    </div>
+
+    <p class="hero-tagline">Invite you to join their Wedding Reception</p>
+  </div>
+  <img style="width:100%;object-fit:contain;z-index:999" src="final-Photoroom.png" alt="">
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 2 — DATE & COUNTDOWN
+════════════════════════════════════════ -->
+<section id="countdown-section">
+  <p class="section-eyebrow reveal">Mark your calendar</p>
+
+  <div class="date-badge-wrap reveal">
+    <div class="date-side reveal-left" style="transition-delay:0.1s">
+      Saturday<span>The Celebration Day</span>
+    </div>
+
+    <div class="date-badge reveal-scale" style="transition-delay:0.2s">
+      <span class="date-month">March</span>
+      <span class="date-day">21</span>
+      <span class="date-year">2026</span>
+    </div>
+
+    <div class="date-side reveal-right" style="transition-delay:0.1s">
+      At 06:30 PM<span>Evening Onwards</span>
+    </div>
+  </div>
+
+  <div class="ornament-divider reveal" style="margin-top:50px">
+    <div class="orn-line"></div>
+    <span class="orn-sym">✦</span>
+    <div class="orn-line"></div>
+  </div>
+
+  <div class="countdown-wrap reveal">
+    <p class="countdown-label">Time until the celebration</p>
+    <div class="countdown-grid">
+      <div class="cd-block">
+        <span class="cd-num" id="cdDays">00</span>
+        <span class="cd-lbl">Days</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cdHours">00</span>
+        <span class="cd-lbl">Hours</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cdMins">00</span>
+        <span class="cd-lbl">Mins</span>
+      </div>
+      <span class="cd-sep">:</span>
+      <div class="cd-block">
+        <span class="cd-num" id="cdSecs">00</span>
+        <span class="cd-lbl">Secs</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 3 — DETAILS
+════════════════════════════════════════ -->
+<section id="story">
+  <div class="story-grid">
+    <div class="story-text-block reveal-left">
+      <span class="story-section-tag">The Celebration</span>
+      <h2 class="story-heading">An Evening<br>to Remember</h2>
+      <p class="story-body">
+        We have been blessed to find each other, and now we wish to share our joy with those we love most. Join us as we celebrate the beginning of our forever — with laughter, dancing, and hearts full of gratitude.
+      </p>
+    </div>
+
+    <div class="detail-card reveal-right">
+      <div class="detail-row-item">
+        <div class="detail-icon-circle">📅</div>
+        <div class="detail-text-wrap">
+          <span class="detail-label">Date</span>
+          <span class="detail-val">Saturday, 21st March 2026</span>
+        </div>
+      </div>
+      <div class="detail-row-item">
+        <div class="detail-icon-circle">🕡</div>
+        <div class="detail-text-wrap">
+          <span class="detail-label">Time</span>
+          <span class="detail-val">6:30 PM Onwards</span>
+          <span class="detail-sub">Dinner & Music</span>
+        </div>
+      </div>
+      <div class="detail-row-item">
+        <div class="detail-icon-circle">📍</div>
+        <div class="detail-text-wrap">
+          <span class="detail-label">Venue</span>
+          <span class="detail-val">Little Bay, Thrissur</span>
+          <span class="detail-sub">Kerala, India</span>
+        </div>
+      </div>
+      <!-- <div class="detail-row-item">
+        <div class="detail-icon-circle">👗</div>
+        <div class="detail-text-wrap">
+          <span class="detail-label">Dress Code</span>
+          <span class="detail-val">Elegant Evening Wear</span>
+          <span class="detail-sub">Semi-formal / Traditional</span>
+        </div>
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 4 — HOSTS
+════════════════════════════════════════ -->
+<section id="hosts">
+  <div class="hosts-content">
+    <p class="section-eyebrow reveal">With love from</p>
+    <div class="ornament-divider reveal">
+      <div class="orn-line"></div>
+      <span class="orn-sym">✦</span>
+      <div class="orn-line"></div>
+    </div>
+    <p class="hosts-script reveal">Sharing Happiness</p>
+    <p class="hosts-names reveal">
+      <span>Ajay</span> &nbsp;·&nbsp; <span>Sruthy</span> &nbsp;·&nbsp; <span>Niranjan</span> &nbsp;·&nbsp; <span>Mathan</span>
+    </p>
+    <div class="ornament-divider reveal">
+      <div class="orn-line"></div>
+      <span class="orn-sym">✦</span>
+      <div class="orn-line"></div>
+    </div>
+    <p class="hosts-message reveal">
+      It is with overflowing hearts that we extend this invitation to you.<br>
+      Your presence will make our celebration complete.<br>
+      Come, celebrate love — and let us make memories that last a lifetime.
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 5 — MEMORY MATCH GAME
+════════════════════════════════════════ -->
+<section id="game-section">
+  <div class="game-intro">
+    <p class="section-eyebrow reveal">While you wait</p>
+    <h2 class="section-title reveal">A Little Game</h2>
+    <p class="section-subtitle reveal">Match the wedding symbols before the big day. A small challenge to keep you excited — and earn bragging rights at the party! 🎉</p>
+  </div>
+
+  <div class="memory-game reveal">
+    <div class="memory-meta">
+      <div class="memory-stat">Moves: <span id="moveCount">0</span></div>
+      <div class="memory-stat">Pairs: <span id="pairCount">0</span>/8</div>
+      <div class="memory-stat">Best: <span id="bestScore">--</span></div>
+    </div>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <div class="game-message">
+      <p class="game-msg-text" id="gameMsg">Flip a card to start ✨</p>
+      <button class="game-btn" id="resetBtn" onclick="resetGame()">✦ Play Again ✦</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 6 — WISHES WALL
+════════════════════════════════════════ -->
+<section id="wishes">
+  <p class="section-eyebrow reveal">Leave your blessings</p>
+  <h2 class="section-title reveal" style="color:var(--rust);text-align:center">Wishes Wall</h2>
+  <p class="section-subtitle reveal" style="text-align:center;max-width:480px;margin:0 auto 36px">
+    Send Sachin &amp; Gemini your warmest wishes. Your words will be treasured forever.
+  </p>
+
+  <div class="wishes-form-wrap reveal">
+    <div class="wish-input-row">
+      <input class="wish-input" type="text" placeholder="Your name" id="wishName" maxlength="40">
+      <input class="wish-input" type="text" placeholder="From (City)" id="wishCity" maxlength="40">
+    </div>
+    <textarea class="wish-textarea" placeholder="Write your wishes for the couple…" id="wishText" maxlength="200"></textarea>
+    <div class="wish-reaction-row" id="reactionRow">
+      <button class="reaction-btn" onclick="selectReaction(this,'🥂')">🥂</button>
+      <button class="reaction-btn" onclick="selectReaction(this,'💕')">💕</button>
+      <button class="reaction-btn" onclick="selectReaction(this,'🌸')">🌸</button>
+      <button class="reaction-btn" onclick="selectReaction(this,'✨')">✨</button>
+      <button class="reaction-btn" onclick="selectReaction(this,'🎊')">🎊</button>
+      <button class="reaction-btn" onclick="selectReaction(this,'💍')">💍</button>
+    </div>
+    <button class="wish-submit" onclick="submitWish()">✦ Send Your Wishes ✦</button>
+  </div>
+
+  <div class="wishes-wall" id="wishesWall"></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     SECTION 7 — CTA / RSVP
+════════════════════════════════════════ -->
+<section id="cta">
+  <div class="cta-content">
+    <p class="cta-eyebrow reveal">You are warmly invited</p>
+    <h2 class="cta-title reveal">Join Our Celebration</h2>
+    <p class="cta-subtitle reveal">
+      We would be honoured by your presence on our most special evening. Please let us know you're coming.
+    </p>
+
+    <div class="cta-actions reveal">
+      <button class="cta-btn cta-btn-primary" onclick="addCalendar(event)">
+        📆 Add to Calendar
+      </button>
+      <a class="cta-btn cta-btn-outline" href="https://maps.google.com?q=Little+Bay+Thrissur+Kerala" target="_blank" rel="noopener">
+        🗺️ Save Location
+      </a>
+      <a class="cta-btn cta-btn-gold" href="https://wa.me/?text=I%20would%20love%20to%20attend%20Sachin%20%26%20Gemini%27s%20Wedding%20Reception%20on%2021st%20March%202026%20at%20Little%20Bay%2C%20Thrissur!" target="_blank" rel="noopener">
+        💬 Share on WhatsApp
+      </a>
+
+      <button class="cta-btn cta-btn-download" id="downloadBtn" onclick="downloadCard()">
+        <span class="dl-icon">⬇</span>
+        Download Wedding Card
+        <div class="dl-progress" id="dlProgress"></div>
+    </button>
+    </div>
+
+    <div class="rsvp-form-wrap reveal">
+      <div id="rsvpFormArea">
+        <p class="rsvp-form-title">✦ RSVP — Kindly reply by 14th March ✦</p>
+        <input class="rsvp-input" type="text" id="rName" placeholder="Your full name">
+        <input class="rsvp-input" type="text" id="rPhone" placeholder="Contact number (optional)">
+        <input class="rsvp-input" type="number" id="rGuests" placeholder="Number of guests" min="1" max="15">
+        <div class="rsvp-choice-row">
+          <div class="rsvp-choice" onclick="selectRsvp(this,'yes')">🥂 Joyfully Accepts</div>
+          <div class="rsvp-choice" onclick="selectRsvp(this,'no')">💌 Regretfully Declines</div>
+        </div>
+        <button class="rsvp-submit-btn" onclick="submitRsvp()">✦ Send RSVP ✦</button>
+      </div>
+      <div class="rsvp-success" id="rsvpSuccess">
+        <div class="rsvp-success-icon" id="rsvpIcon">🥂</div>
+        <div class="rsvp-success-text" id="rsvpSuccessText">See you there!</div>
+        <div class="rsvp-success-sub" id="rsvpSuccessSub">We're so excited you'll be celebrating with us.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Made with ♥ by Sachin .&nbsp; 21 March 2026 &nbsp;·&nbsp; Little Bay, Thrissur</p>
+</footer>
+
+
+<script>
+  window.addEventListener("load",(()=>{setTimeout((()=>{document.getElementById("loader").classList.add("gone"),document.body.style.overflow="auto"}),2400)})),document.body.style.overflow="hidden";const cur=document.getElementById("cur"),curRing=document.getElementById("curRing");let mx=0,my=0,rx=0,ry=0;function scrollTo(e){document.getElementById(e).scrollIntoView({behavior:"smooth"})}function updateNavDots(){["hero","countdown-section","story","hosts","game-section","wishes","cta"].forEach(((e,t)=>{const n=document.getElementById(e);if(!n)return;const o=n.getBoundingClientRect(),a=document.querySelectorAll(".nav-dot")[t];o.top<.5*window.innerHeight&&o.bottom>.5*window.innerHeight?a.classList.add("active"):a.classList.remove("active")}))}document.addEventListener("mousemove",(e=>{mx=e.clientX,my=e.clientY,cur.style.left=mx+"px",cur.style.top=my+"px"})),function e(){rx+=.14*(mx-rx),ry+=.14*(my-ry),curRing.style.left=rx+"px",curRing.style.top=ry+"px",requestAnimationFrame(e)}(),document.querySelectorAll("button,a,.mem-card,.nav-dot,.rsvp-choice,.reaction-btn").forEach((e=>{e.addEventListener("mouseenter",(()=>{cur.classList.add("active"),curRing.classList.add("active")})),e.addEventListener("mouseleave",(()=>{cur.classList.remove("active"),curRing.classList.remove("active")}))})),window.addEventListener("scroll",(()=>{const e=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;document.getElementById("scrollProgress").style.width=e+"%",updateNavDots()}));const revealObserver=new IntersectionObserver((e=>{e.forEach((e=>{if(e.isIntersecting){const t=e.target.dataset.delay||0;setTimeout((()=>e.target.classList.add("visible")),1e3*t)}}))}),{threshold:.12});document.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-scale").forEach(((e,t)=>{revealObserver.observe(e)}));const weddingDate=new Date("2026-03-21T18:30:00+05:30");function updateCountdown(){const e=new Date;let t=weddingDate-e;if(t<=0)return void["cdDays","cdHours","cdMins","cdSecs"].forEach((e=>document.getElementById(e).textContent="00"));const n=Math.floor(t/864e5);t%=864e5;const o=Math.floor(t/36e5);t%=36e5;const a=Math.floor(t/6e4),s=Math.floor(t%6e4/1e3);document.getElementById("cdDays").textContent=String(n).padStart(2,"0"),document.getElementById("cdHours").textContent=String(o).padStart(2,"0"),document.getElementById("cdMins").textContent=String(a).padStart(2,"0"),document.getElementById("cdSecs").textContent=String(s).padStart(2,"0")}updateCountdown(),setInterval(updateCountdown,1e3);const lCanvas=document.getElementById("leafCanvas"),lCtx=lCanvas.getContext("2d");let LW,LH,leaves=[];function resizeLeaf(){LW=lCanvas.width=window.innerWidth,LH=lCanvas.height=window.innerHeight}resizeLeaf(),window.addEventListener("resize",resizeLeaf);const LEAF_COLORS=["#C9A882","#D4B896","#B89070","#9B8070","#C49DB0","#8B6240"];function makeLeaf(e){return{x:Math.random()*LW,y:e?Math.random()*LH:-30,size:8+16*Math.random(),vy:.4+.8*Math.random(),vx:.5*(Math.random()-.5),angle:Math.random()*Math.PI*2,rotV:.02*(Math.random()-.5),color:LEAF_COLORS[Math.floor(Math.random()*LEAF_COLORS.length)],sway:Math.random()*Math.PI*2,swayS:.01+.015*Math.random(),type:Math.floor(3*Math.random()),opacity:.2+.5*Math.random()}}for(let e=0;e<30;e++)leaves.push(makeLeaf(!0));function drawLeaf(e){lCtx.save(),lCtx.translate(e.x,e.y),lCtx.rotate(e.angle),lCtx.globalAlpha=e.opacity,lCtx.fillStyle=e.color,lCtx.beginPath(),0===e.type?lCtx.ellipse(0,0,.4*e.size,e.size,0,0,2*Math.PI):1===e.type?(lCtx.moveTo(0,-e.size),lCtx.bezierCurveTo(.7*e.size,.3*-e.size,.7*e.size,.3*e.size,0,e.size),lCtx.bezierCurveTo(.7*-e.size,.3*e.size,.7*-e.size,.3*-e.size,0,-e.size)):lCtx.arc(0,0,.5*e.size,0,2*Math.PI),lCtx.fill(),lCtx.strokeStyle="rgba(255,255,255,0.25)",lCtx.lineWidth=.5,lCtx.beginPath(),lCtx.moveTo(0,.7*-e.size),lCtx.lineTo(0,.7*e.size),lCtx.stroke(),lCtx.restore()}function animateLeaves(){lCtx.clearRect(0,0,LW,LH),leaves.forEach((e=>{e.sway+=e.swayS,e.x+=e.vx+.4*Math.sin(e.sway),e.y+=e.vy,e.angle+=e.rotV,drawLeaf(e),e.y>LH+40&&Object.assign(e,makeLeaf(!1))})),requestAnimationFrame(animateLeaves)}animateLeaves(),setInterval((()=>{leaves.length<40&&leaves.push(makeLeaf(!1))}),600);const EMOJIS=["💍","🥂","🌸","💐","🎊","🕯️","💕","🎶"];let cards=[],flipped=[],matched=0,moves=0,canFlip=!0,bestScore=null;function shuffle(e){const t=[...e];for(let e=t.length-1;e>0;e--){const n=Math.floor(Math.random()*(e+1));[t[e],t[n]]=[t[n],t[e]]}return t}function buildGame(){const e=shuffle([...EMOJIS,...EMOJIS]),t=document.getElementById("memoryGrid");t.innerHTML="",cards=[],flipped=[],matched=0,moves=0,canFlip=!0,document.getElementById("moveCount").textContent="0",document.getElementById("pairCount").textContent="0",document.getElementById("gameMsg").textContent="Flip a card to start ✨",document.getElementById("resetBtn").classList.remove("show"),e.forEach(((e,n)=>{const o=document.createElement("div");o.className="mem-card",o.dataset.emoji=e,o.dataset.idx=n,o.innerHTML=`\n      <div class="mem-card-inner">\n        <div class="mem-front"><span class="mem-front-inner">S&G</span></div>\n        <div class="mem-back">${e}</div>\n      </div>`,o.addEventListener("click",(()=>flipCard(o))),t.appendChild(o),cards.push(o)}))}function flipCard(e){canFlip&&(e.classList.contains("flipped")||e.classList.contains("matched")||flipped.length>=2||(e.classList.add("flipped"),flipped.push(e),2===flipped.length&&(moves++,document.getElementById("moveCount").textContent=moves,canFlip=!1,setTimeout(checkMatch,700))))}function checkMatch(){const[e,t]=flipped;if(e.dataset.emoji===t.dataset.emoji){if(e.classList.add("matched"),t.classList.add("matched"),matched++,document.getElementById("pairCount").textContent=matched,8===matched){const e=null===bestScore||moves<bestScore?moves:bestScore;bestScore=e,document.getElementById("bestScore").textContent=e,document.getElementById("gameMsg").textContent=`🎉 You matched all pairs in ${moves} moves!`,document.getElementById("resetBtn").classList.add("show"),spawnConfetti()}else document.getElementById("gameMsg").textContent=["Beautiful! 🌸","Lovely! 💕","Keep going! ✨","Amazing! 🥂"][Math.floor(4*Math.random())];canFlip=!0}else setTimeout((()=>{e.classList.remove("flipped"),t.classList.remove("flipped"),canFlip=!0}),600),document.getElementById("gameMsg").textContent=["Try again! 💫","Almost! 🌷","Keep looking! ✦"][Math.floor(3*Math.random())];flipped=[]}function resetGame(){buildGame()}function spawnConfetti(){const e=["#C9A882","#8B3A3A","#9B6B8A","#C8A45A","#E2C98A","#D4B896"];for(let t=0;t<60;t++){const t=document.createElement("div");t.className="confetti-piece";const n=6+8*Math.random();t.style.cssText=`\n      left:${10+80*Math.random()}vw;\n      top:${30+30*Math.random()}vh;\n      width:${n}px; height:${n}px;\n      background:${e[Math.floor(Math.random()*e.length)]};\n      animation-duration:${1.5+2*Math.random()}s;\n      animation-delay:${.4*Math.random()}s;\n    `,document.body.appendChild(t),setTimeout((()=>t.remove()),3e3)}}buildGame();let selectedReaction="💕";const defaultWishes=[{name:"Priya",city:"Kochi",text:"Wishing you both a lifetime of laughter and endless love. So happy for you both!",emoji:"🌸",time:"2 days ago"},{name:"Arun & Family",city:"Thrissur",text:"May your bond grow stronger with every passing year. Congratulations!",emoji:"💍",time:"1 day ago"}];function selectReaction(e,t){document.querySelectorAll(".reaction-btn").forEach((e=>e.classList.remove("selected"))),e.classList.add("selected"),selectedReaction=t}function submitWish(){const e=document.getElementById("wishName").value.trim(),t=document.getElementById("wishCity").value.trim(),n=document.getElementById("wishText").value.trim();e&&n?(addWishCard({name:e,city:t||"India",text:n,emoji:selectedReaction,time:"Just now"}),document.getElementById("wishName").value="",document.getElementById("wishCity").value="",document.getElementById("wishText").value="",spawnConfetti()):document.getElementById(e?"wishText":"wishName").focus()}function addWishCard(e){const t=document.getElementById("wishesWall"),n=document.createElement("div");n.className="wish-card",n.innerHTML=`\n    <div class="wish-card-header">\n      <span class="wish-card-name">${e.name}</span>\n      <span class="wish-card-emoji">${e.emoji}</span>\n    </div>\n    <p class="wish-card-text">"${e.text}"</p>\n    <span class="wish-card-time">${e.city} · ${e.time}</span>`,t.insertBefore(n,t.firstChild)}function addCalendar(e){const t=encodeURIComponent("Sachin & Gemini Wedding Reception"),n=encodeURIComponent("Little Bay, Thrissur, Kerala, India"),o=encodeURIComponent("Join us to celebrate the wedding reception of Sachin & Gemini. Dinner, music and celebrations!");window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${t}&dates=20260321T183000/20260322T000000&details=${o}&location=${n}`,"_blank");const a=e.currentTarget.getBoundingClientRect();["✨","💫","⭐","🌟","✦","💛","🌸"].forEach(((e,t)=>{const n=document.createElement("div");n.className="spark",n.textContent=e;const o=t/7*Math.PI*2;n.style.cssText=`left:${a.left+a.width/2+50*Math.cos(o)}px;top:${a.top+a.height/2+50*Math.sin(o)}px;`,document.body.appendChild(n),setTimeout((()=>n.remove()),1e3)}))}document.querySelectorAll(".reaction-btn")[1].classList.add("selected"),defaultWishes.forEach((e=>addWishCard(e)));let rsvpAnswer=null;function selectRsvp(e,t){document.querySelectorAll(".rsvp-choice").forEach((e=>e.classList.remove("selected"))),e.classList.add("selected"),rsvpAnswer=t}function submitRsvp(){const e=document.getElementById("rName").value.trim();if(!e)return void document.getElementById("rName").focus();if(!rsvpAnswer)return void alert("Please select your attendance above.");const t=document.getElementById("rGuests").value||1;document.getElementById("rsvpFormArea").style.display="none";document.getElementById("rsvpSuccess").classList.add("show"),"yes"===rsvpAnswer?(document.getElementById("rsvpIcon").textContent="🥂",document.getElementById("rsvpSuccessText").textContent="We'll see you there!",document.getElementById("rsvpSuccessSub").textContent=`Wonderful, ${e}! We've noted ${t} guest${t>1?"s":""}. We can't wait to celebrate with you.`):(document.getElementById("rsvpIcon").textContent="💌",document.getElementById("rsvpSuccessText").textContent="You'll be missed!",document.getElementById("rsvpSuccessSub").textContent=`Thank you for letting us know, ${e}. You will be in our hearts on this special day.`),spawnConfetti()}function downloadCard(){const e=document.getElementById("downloadBtn");if(e.classList.contains("downloading"))return;e.classList.add("downloading");const t=document.getElementById("dlProgress");t.style.animation="none",t.offsetHeight,t.style.animation="",setTimeout((()=>{const t=document.createElement("a");t.href="Sachin-Gemini-Wedding-Card.jpeg",t.download="Sachin-Gemini-Wedding-Card.jpeg",document.body.appendChild(t),t.click(),document.body.removeChild(t),e.classList.remove("downloading")}),900)}
+</script>
+</body>
+</html>
